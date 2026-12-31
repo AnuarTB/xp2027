@@ -419,7 +419,7 @@ $('#balloon button').onclick=()=>$('#balloon').style.display='none';
 
 /* media player */
 // Add videos here: the id is the part after "v=" in a YouTube link
-const VIDEOS=[{title:"For you 🎆",id:"vKnFwBsYW2U"},{title:"Rick Astley - Never Gonna Give You Up",id:"dQw4w9WgXcQ"}];
+const VIDEOS=[{title:"For you 🎆",id:"vKnFwBsYW2U"},{title:"Кискис 🐱",id:"1-yZ2n2U4dk"},{title:"Rick Astley - Never Gonna Give You Up",id:"dQw4w9WgXcQ"}];
 let cur=0,blocked=false,sound=false; // starts muted: browsers only allow silent autoplay
 const watch=i=>'https://www.youtube.com/watch?v='+VIDEOS[i].id;
 function fallback(){const a=document.createElement('a');a.href=watch(cur);a.target='_blank';a.rel='noopener';a.textContent='▶ Play “'+VIDEOS[cur].title+'” on YouTube';$('#screen').replaceChildren(a)}
@@ -429,6 +429,7 @@ function load(i){
   $$('#list li').forEach((li,n)=>li.className=n===i?'cur':'');
   if(blocked)return fallback();
   const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+VIDEOS[i].id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1'+(sound?'':'&mute=1');f.title=VIDEOS[i].title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
+  f.onload=()=>{for(const m of [{event:'listening'},{event:'command',func:'addEventListener',args:['onStateChange']}])f.contentWindow.postMessage(JSON.stringify(m),'*')};
   $('#screen').replaceChildren(f);
   if(sound)return;
   const s=document.createElement('button');s.type='button';s.id='unmute';s.textContent='🔊 Tap for sound';
@@ -436,6 +437,18 @@ function load(i){
   $('#screen').append(s);
 }
 for(let i=0;i<30;i++){const b=document.createElement('i');b.style.animationDelay=-(i*0.37%1.4)+'s';b.style.animationDuration=.4+(i*7%5)/10+'s';$('#viz').append(b)}
+/* when a video ends, the same player moves on, so the sound stays as it was */
+let ended=false;
+addEventListener('message',e=>{
+  const f=$('#screen iframe');if(!f||e.source!==f.contentWindow||!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;
+  let d;try{d=JSON.parse(e.data)}catch(x){return}
+  const state=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;
+  if(state===1)ended=false;
+  if(state!==0||ended)return;
+  ended=true;cur=(cur+1)%VIDEOS.length;$('#yt').href=watch(cur);f.title=VIDEOS[cur].title;
+  $$('#list li').forEach((li,n)=>li.className=n===cur?'cur':'');
+  f.contentWindow.postMessage(JSON.stringify({event:'command',func:'loadVideoById',args:[VIDEOS[cur].id]}),'*');
+});
 function addItem(v,i){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+v.title;b.onclick=()=>{sound=true;load(i)};li.append(b);$('#list').append(li)}
 VIDEOS.forEach(addItem);
 function videoId(text){
