@@ -341,7 +341,7 @@ function load(i){
   cur=i;$('#yt').href=watch(i);
   $$('#list li').forEach((li,n)=>li.className=n===i?'cur':'');
   if(blocked)return fallback();
-  const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+VIDEOS[i].id+'?playsinline=1&rel=0';f.title=VIDEOS[i].title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
+  const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+VIDEOS[i].id+'?autoplay=1&playsinline=1&rel=0';f.title=VIDEOS[i].title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
   $('#screen').replaceChildren(f);
 }
 for(let i=0;i<30;i++){const b=document.createElement('i');b.style.animationDelay=-(i*0.37%1.4)+'s';b.style.animationDuration=.4+(i*7%5)/10+'s';$('#viz').append(b)}
