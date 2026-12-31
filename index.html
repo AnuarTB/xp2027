@@ -42,9 +42,9 @@ button,input{font:inherit;color:#000;cursor:pointer}
 <style>
 #desk{position:fixed;inset:0 0 34px 0;overflow:hidden;background:#0b1e55}
 #wall{position:absolute;inset:0;width:100%;height:100%}
-#icons{position:absolute;top:10px;left:8px;bottom:8px;display:flex;flex-direction:column;flex-wrap:wrap;gap:8px}
-.icon{width:86px;background:none;border:1px solid transparent;color:#fff;text-shadow:1px 1px 2px #000;padding:4px}
-.icon i{display:block;font-style:normal;font-size:36px}
+#icons{position:absolute;top:6px;left:8px;bottom:4px;display:flex;flex-direction:column;flex-wrap:wrap;gap:2px}
+.icon{width:90px;font-size:11px;line-height:1.2;background:none;border:1px solid transparent;color:#fff;text-shadow:1px 1px 2px #000;padding:4px}
+.icon i{display:block;font-style:normal;font-size:28px;line-height:1.25}
 .icon:hover,.icon:focus-visible{background:#316ac566;border-color:#9ac}
 .flake{position:absolute;top:-20px;color:#fff;pointer-events:none;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(40px,105vh)}}
@@ -128,6 +128,21 @@ button,input{font:inherit;color:#000;cursor:pointer}
 #picker button:hover{background:#316ac5;color:#fff}
 #decoder.target{box-shadow:0 0 0 4px #ffd21e,3px 4px 14px #0007}
 #flying{display:none;position:fixed;z-index:950;pointer-events:none;transform:translate(-50%,-120%);background:#fff;color:#000;border:1px solid #316ac5;border-radius:4px;padding:6px 10px;box-shadow:2px 3px 8px #0006;white-space:nowrap}
+#messenger,#cookie{width:320px}#messenger .body,#cookie .body{padding:10px;text-align:center}
+#human,#meowed{width:100%;margin-bottom:6px;padding:8px;font:16px/1.4 Tahoma,sans-serif;border:1px solid #7f9db9;resize:none;color:#000;background:#fff;-webkit-user-select:text;user-select:text}
+#meowed{font:13px/1.4 "Lucida Console",Consolas,monospace}
+#copied{margin-top:6px;font-size:12px}
+#cookies{display:flex;justify-content:center;gap:12px;margin:12px 0}
+#cookies button{font-size:52px;border:0;background:none;touch-action:manipulation;transition:transform .15s}
+#cookies[hidden],#paper[hidden]{display:none}
+#fortune{background:#fffbe8;border:1px dashed #b89b4e;padding:12px;margin:10px 0;font:14px/1.6 "Lucida Console",Consolas,monospace;word-break:break-word}
+#kitty{position:fixed;left:40px;bottom:30px;width:74px;height:56px;padding:0;border:0;background:none;z-index:450;transition:left 4s linear;touch-action:manipulation}
+#kitty svg{width:100%;height:100%;display:block}
+#kitty.left svg{transform:scaleX(-1)}
+#kitty.walk .legs{animation:step .4s steps(2) infinite}
+@keyframes step{50%{transform:translateX(3px)}}
+#kitty.nap .awake,#kitty:not(.nap) .asleep{display:none}
+#say{position:fixed;z-index:451;bottom:88px;background:#fff;color:#000;border:1px solid #000;border-radius:12px;padding:4px 10px;white-space:nowrap;display:none;pointer-events:none}
 #note{width:270px}#note .body{background:#fff;padding:12px;font:13px/1.5 "Lucida Console",Consolas,monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 #bin{width:320px}#bin .body{padding:18px;text-align:center;line-height:1.6}
 #game{width:352px}#game .body{padding:10px;background:#312e2b;color:#fff;text-align:center}
@@ -186,6 +201,13 @@ mEOW mEoW</div></section>
 <textarea id="meowin" rows="10" placeholder="Drag MANIFESTO.txt here..." aria-label="Meow text to decode" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
 <div class="act2"><button type="button" class="btn" id="dec">Decode 🐾</button><button type="button" class="btn" id="openf">📂 Open file</button></div>
 <div id="out" role="status"></div></div></section>
+<section class="win" id="messenger" data-title="Meow Messenger" data-icon="💌"><div class="body">
+<textarea id="human" rows="3" placeholder="Write something sweet..." aria-label="Your message"></textarea>
+<textarea id="meowed" rows="6" readonly aria-label="Message in Meow" placeholder="Meow appears here"></textarea>
+<button type="button" class="btn" id="copymeow">📋 Copy the meows</button><p id="copied" role="status">Send them in your chat. Meow Decoder reads them back.</p></div></section>
+<section class="win" id="cookie" data-title="Meow Fortune Cookie" data-icon="🥠"><div class="body"><p id="cmsg" role="status"></p>
+<div id="cookies"><button type="button">🥠</button><button type="button">🥠</button><button type="button">🥠</button></div>
+<div id="paper" hidden><p id="fortune"></p><button type="button" class="btn" id="translate">Translate 🐾</button> <button type="button" class="btn" id="again">Another cookie</button></div></div></section>
 <section class="win" id="game" data-title="Chess Lessons" data-icon="♞"><div class="body"><div id="coach"><span>🧑‍🏫</span><div id="lesson"></div></div><div id="dots"></div><div id="board"></div><p id="msg" role="status"></p><div class="act"><button id="hint">💡 Hint</button><button id="retry">↺ Retry</button><button id="nextp">Next</button></div></div></section><div id="ghost" aria-hidden="true"></div>
 <section class="win" id="bin" data-title="Recycle Bin" data-icon="🗑️"><div class="body"><p>Contents: <b>all our arguments</b></p><p id="binmsg">&nbsp;</p><button class="btn" id="restore">Restore</button> <button class="btn" id="empty">Empty bin</button></div></section>
 
@@ -219,6 +241,15 @@ mEOW mEoW</div></section>
 </style>
 <div id="menu"><header><span class="av">🐱</span><span class="her"></span></header><div id="items"></div><button id="off">⏻ Log off</button></div>
 <div id="balloon" role="status"><b>🎄 Happy New Year!</b><br>You have a new present. Press play, then try the chess.<button aria-label="Close">✕</button></div>
+<button type="button" id="kitty" class="nap" aria-label="Desktop cat"><svg viewBox="0 0 74 56" aria-hidden="true">
+<g stroke="#4a2c14" stroke-width="2" stroke-linejoin="round" fill="#f2a24b">
+<path d="M14 40C2 38 2 22 10 16" fill="none" stroke-width="6" stroke-linecap="round"/>
+<g class="legs"><rect x="18" y="40" width="7" height="14" rx="3"/><rect x="30" y="40" width="7" height="14" rx="3"/><rect x="42" y="40" width="7" height="14" rx="3"/></g>
+<ellipse cx="32" cy="36" rx="22" ry="13"/>
+<path d="M42 18L43 4l10 8h6l10-8v15q4 6 1 13c-5 11-24 11-29 0q-2-8 1-14z"/></g>
+<g class="awake" fill="#2b1a0c"><circle cx="50" cy="23" r="2.5"/><circle cx="62" cy="23" r="2.5"/></g>
+<g class="asleep" fill="none" stroke="#2b1a0c" stroke-width="2"><path d="M47 23q3 3 6 0M59 23q3 3 6 0"/></g>
+<path d="M54 28h4l-2 2.5z" fill="#c2455a"/></svg></button><div id="say" role="status"></div>
 <footer id="task"><button id="start">♥ start</button><div id="tabs"></div><div id="clock"></div></footer>
 
 <script>
@@ -301,7 +332,7 @@ function openAll(){
 }
 
 /* icons + start menu */
-[['player','▶️','Media Player'],['game','♞','Chess'],['memories','💞','Memories'],['meme','😹','Memes'],['note','📝','for you.txt'],['manifesto','🐾','MANIFESTO.txt'],['decoder','😺','Meow Decoder'],['bin','🗑️','Recycle Bin']].forEach(([id,ic,name])=>{
+[['player','▶️','Media Player'],['game','♞','Chess'],['memories','💞','Memories'],['meme','😹','Memes'],['note','📝','for you.txt'],['manifesto','🐾','MANIFESTO.txt'],['decoder','😺','Meow Decoder'],['messenger','💌','Meow Messenger'],['cookie','🥠','Fortune Cookie'],['bin','🗑️','Recycle Bin']].forEach(([id,ic,name])=>{
   const go=()=>{$('#menu').style.display='none';const w=$('#'+id);show(w);if(narrow())w.scrollIntoView({behavior:'smooth'})};
   const a=document.createElement('button');a.className='icon';a.innerHTML=`<i>${ic}</i>${name}`;a.onclick=go;$('#icons').append(a);
   const b=document.createElement('button');b.textContent=ic+'  '+name;b.onclick=go;$('#items').append(b);
@@ -327,7 +358,7 @@ async function logOn(){
 }
 $('#unlock').onclick=logOn;
 $('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')logOn()});
-$('#off').onclick=()=>{$('#screen').replaceChildren();$('#menu').style.display='none';$('#balloon').style.display='none';$('#login').style.display='flex';chime([784,523])};
+$('#off').onclick=()=>{$('#say').style.display='none';$('#screen').replaceChildren();$('#menu').style.display='none';$('#balloon').style.display='none';$('#login').style.display='flex';chime([784,523])};
 $('#balloon button').onclick=()=>$('#balloon').style.display='none';
 
 /* media player */
@@ -454,7 +485,7 @@ const SECRET=$('#manifesto .body').textContent.split('\n').filter(l=>/^meow meow
 function decode(t){
   const l=t.replace(/\s+/g,'');
   if(!l||!/^(meow)+$/i.test(l)||l.length%8)return null;
-  return l.match(/.{8}/g).map(c=>String.fromCharCode(parseInt([...c].map(x=>x===x.toUpperCase()?1:0).join(''),2))).join('');
+  return new TextDecoder().decode(new Uint8Array(l.match(/.{8}/g).map(c=>parseInt([...c].map(x=>x===x.toUpperCase()?1:0).join(''),2))));
 }
 $('#dec').onclick=()=>{const r=decode($('#meowin').value);$('#out').textContent=r===null?'Hiss! Use pairs of meows only.':r;if(r)chime([659,880,1319])};
 $('#openf').onclick=()=>$('#picker').hidden=!$('#picker').hidden;
@@ -480,6 +511,42 @@ let dragged=0;
 paper.addEventListener('click',e=>{if(Date.now()-dragged<600){e.stopImmediatePropagation();e.preventDefault()}},true);
 paper.addEventListener('pointerup',e=>{if(grab&&grab.on)dragged=Date.now();if(grab&&grab.on&&over(e)){openFile('manifesto');focus($('#decoder'));chime([523,784])}drop()});
 paper.addEventListener('pointercancel',drop);
+
+/* messenger: the reverse of the decoder, works in any alphabet */
+const nib=n=>[...'meow'].map((c,i)=>n>>(3-i)&1?c.toUpperCase():c).join('');
+const encode=t=>[...new TextEncoder().encode(t)].map(b=>nib(b>>4)+' '+nib(b&15)).join('\n');
+$('#human').addEventListener('input',()=>{$('#meowed').value=encode($('#human').value);$('#copied').textContent='Send them in your chat. Meow Decoder reads them back.'});
+$('#copymeow').onclick=async()=>{const t=$('#meowed');if(!t.value){$('#copied').textContent='Write something first 🐾';return}
+  try{await navigator.clipboard.writeText(t.value);$('#copied').textContent='Copied! Now paste it to your favourite person.'}
+  catch(e){t.focus();t.select();$('#copied').textContent='Selected. Press Copy on your device.'}};
+
+/* fortune cookie: pick one, crack it with three taps, translate the meows */
+const FORTUNES=['A long hug is coming soon.','Someone thinks about you a lot.','2027 has a trip for two.','You will win the next argument.','Snacks will find you tonight.','A cat will choose you.','Your wish is closer than it looks.','You are very, very loved.'];
+let chosen=null,cracks=0,fortune='';
+function newCookie(){chosen=null;cracks=0;$('#cookies').hidden=false;$('#paper').hidden=true;$('#cmsg').textContent='Pick a cookie, then tap it until it cracks.';
+  $$('#cookies button').forEach(b=>{b.textContent='🥠';b.style.transform=''})}
+$$('#cookies button').forEach(b=>b.onclick=()=>{
+  if(chosen!==b){chosen=b;cracks=0;$$('#cookies button').forEach(x=>x.style.transform='')}
+  cracks++;chime([200+cracks*90]);
+  if(cracks<3){b.style.transform=`scale(${1+cracks*.2}) rotate(${cracks%2?-15:15}deg)`;$('#cmsg').textContent=cracks===1?'Crunch... again!':'Almost there...';return}
+  fortune=FORTUNES[Math.random()*FORTUNES.length|0];$('#cookies').hidden=true;$('#paper').hidden=false;$('#fortune').textContent=encode(fortune).replace(/\n/g,' ');$('#cmsg').textContent='Your fortune, in Meow:';chime([659,880,1319])});
+$('#translate').onclick=()=>{$('#fortune').textContent=fortune;$('#cmsg').textContent='The cats have spoken:'};
+$('#again').onclick=newCookie;newCookie();
+
+/* desktop cat: strolls along the taskbar, naps, purrs when tapped */
+const kitty=$('#kitty'),say=$('#say');let sayTimer,walkTimer;
+function stroll(){
+  const to=10+Math.random()*(innerWidth-100),from=kitty.offsetLeft;
+  kitty.className='walk'+(to<from?' left':'');kitty.style.transitionDuration=Math.max(1,Math.abs(to-from)/70)+'s';kitty.style.left=to+'px';
+  walkTimer=setTimeout(()=>{kitty.className='nap'+(to<from?' left':'');walkTimer=setTimeout(stroll,5000)},Math.max(1,Math.abs(to-from)/70)*1000);
+}
+walkTimer=setTimeout(stroll,4000);
+kitty.onclick=()=>{
+  clearTimeout(walkTimer);const x=kitty.getBoundingClientRect().left;kitty.style.transitionDuration='0s';kitty.style.left=x+'px';kitty.className='';
+  say.textContent=['mEow ♥','purrrr...','Meow! pet me again','*slow blink*','feed me?'][Math.random()*5|0];
+  say.style.left=Math.max(4,Math.min(x,innerWidth-170))+'px';say.style.display='block';chime([140,150,140,150]);
+  clearTimeout(sayTimer);sayTimer=setTimeout(()=>say.style.display='none',1800);walkTimer=setTimeout(stroll,2500);
+};
 
 $('#restore').onclick=()=>$('#binmsg').textContent="Nope. We're not doing that again 😌";
 $('#empty').onclick=()=>$('#binmsg').textContent="Done. All forgiven ❤️";
