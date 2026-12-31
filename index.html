@@ -87,6 +87,9 @@ button,input{font:inherit;color:#000;cursor:pointer}
 #list{list-style:none;background:#000;color:#7dff6a;margin:0 8px 6px}
 #list button{width:100%;text-align:left;background:none;border:0;color:inherit;padding:5px 8px}
 #list .cur button{background:#316ac5;color:#fff}
+#addyt{display:flex;gap:6px;margin:0 8px 6px}#ytlink{flex:1;min-width:0;padding:4px 6px;font:13px Tahoma,Arial,sans-serif;color:#000;background:#fff;border:1px solid #7f9db9}
+#yterr{margin:0 8px;color:#ffd54f;font-size:12px}#yterr:empty{display:none}
+#list{max-height:96px;overflow:auto}
 #yt{display:block;color:#cfe0ff;font-size:12px;padding:0 8px 8px}
 </style>
 <section class="win" id="player" data-title="Media Player" data-icon="▶️">
@@ -95,6 +98,8 @@ button,input{font:inherit;color:#000;cursor:pointer}
     <div id="screen"></div>
     <div id="viz"></div>
     <ul id="list"></ul>
+    <form id="addyt" novalidate><input id="ytlink" type="url" aria-label="YouTube link" placeholder="Вставь ссылку YouTube" autocomplete="off"><button type="submit" class="btn">▶ Play</button></form>
+    <p id="yterr" role="status"></p>
     <a id="yt" target="_blank" rel="noopener">Video not showing? Open it on YouTube ↗</a>
   </div>
 </section>
@@ -143,7 +148,7 @@ button,input{font:inherit;color:#000;cursor:pointer}
 @keyframes step{50%{transform:translateX(3px)}}
 #kitty.nap .awake,#kitty:not(.nap) .asleep{display:none}
 #say{position:fixed;z-index:451;bottom:114px;background:#fff;color:#000;border:1px solid #000;border-radius:12px;padding:4px 10px;white-space:nowrap;display:none;pointer-events:none}
-#note{width:430px;max-width:100%}@media (min-width:1280px){#note .body{max-height:max(220px,calc(100vh - 480px));overflow:auto}}#note .body{background:#fff;padding:12px;font:13px/1.5 "Lucida Console",Consolas,monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+#note{width:430px;max-width:100%}@media (min-width:1280px){#note .body{max-height:max(190px,calc(100vh - 525px));overflow:auto}}#note .body{background:#fff;padding:12px;font:13px/1.5 "Lucida Console",Consolas,monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 #maker{width:520px;max-width:100%}#maker .body{padding:8px;text-align:center;color:#000}
 #mout{display:block;max-width:100%;max-height:300px;margin:0 auto 6px;background:#000}
 #maker input[type=text]{display:block;box-sizing:border-box;width:100%;margin:4px 0;padding:5px;font:14px Tahoma,Arial,sans-serif;color:#000;background:#fff;border:1px solid #7f9db9}
@@ -345,7 +350,7 @@ function show(w){
 }
 function openAll(){
   const desk=$('#desk'),W=innerWidth,H=desk.clientHeight;
-  const spots={note:[108,420],memories:[916,12],game:[552,12],player:[108,12]};
+  const spots={note:[108,458],memories:[916,12],game:[552,12],player:[108,12]};
   if(narrow())spots.meme=[0,0];
   for(const id in spots){const w=$('#'+id);show(w);const [x,y]=spots[id];
     w.style.left=Math.max(4,Math.min(W>=1280?x:x*(W-290)/1000,W-w.offsetWidth-4))+'px';
@@ -431,7 +436,24 @@ function load(i){
   $('#screen').append(s);
 }
 for(let i=0;i<30;i++){const b=document.createElement('i');b.style.animationDelay=-(i*0.37%1.4)+'s';b.style.animationDuration=.4+(i*7%5)/10+'s';$('#viz').append(b)}
-VIDEOS.forEach((v,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=(i+1)+'. '+v.title;b.onclick=()=>{sound=true;load(i)};li.append(b);$('#list').append(li)});
+function addItem(v,i){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+v.title;b.onclick=()=>{sound=true;load(i)};li.append(b);$('#list').append(li)}
+VIDEOS.forEach(addItem);
+function videoId(text){
+  try{const u=new URL(/^https?:/i.test(text)?text:'https://'+text),host=u.hostname.replace(/^(www|m|music)\./,'');
+    let id=null;
+    if(host==='youtu.be')id=u.pathname.split('/')[1];
+    else if(host==='youtube.com'||host==='youtube-nocookie.com')id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1];
+    return /^[\w-]{11}$/.test(id||'')?id:null}catch(e){return null}
+}
+$('#addyt').onsubmit=e=>{
+  e.preventDefault();
+  const id=videoId($('#ytlink').value.trim());
+  $('#yterr').textContent=id?'':'Это не похоже на ссылку YouTube 🐾';
+  if(!id)return;
+  let i=VIDEOS.findIndex(v=>v.id===id);
+  if(i<0){i=VIDEOS.push({title:'Твоё видео ('+id+')',id})-1;addItem(VIDEOS[i],i)}
+  $('#ytlink').value='';sound=true;load(i);$('#list').children[i].scrollIntoView({block:'nearest'});
+};
 
 /* memories and memes: the same viewer, two sets of pictures */
 function gallery(win,list){
