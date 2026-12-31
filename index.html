@@ -135,7 +135,7 @@ button,input{font:inherit;color:#000;cursor:pointer}
 #cookies{display:flex;justify-content:center;gap:12px;margin:12px 0}
 #cookies button{font-size:52px;border:0;background:none;touch-action:manipulation;transition:transform .15s}
 #cookies[hidden],#paper[hidden]{display:none}
-#fortune{background:#fffbe8;border:1px dashed #b89b4e;padding:12px;margin:10px 0;font:14px/1.6 "Lucida Console",Consolas,monospace;word-break:break-word}
+#fortune{max-height:160px;overflow:auto;background:#fffbe8;border:1px dashed #b89b4e;padding:12px;margin:10px 0;font:14px/1.6 "Lucida Console",Consolas,monospace;word-break:break-word}
 #kitty{position:fixed;left:40px;bottom:33px;width:104px;height:82px;padding:0;border:0;background:none;z-index:450;transition:left 4s linear;touch-action:manipulation}
 #kitty svg{width:100%;height:100%;display:block}
 #kitty.left svg{transform:scaleX(-1)}
@@ -207,7 +207,7 @@ mEOW mEoW</div></section>
 <button type="button" class="btn" id="copymeow">📋 Copy the meows</button><p id="copied" role="status">Send them in your chat. Meow Decoder reads them back.</p></div></section>
 <section class="win" id="cookie" data-title="Meow Fortune Cookie" data-icon="🥠"><div class="body"><p id="cmsg" role="status"></p>
 <div id="cookies"><button type="button">🥠</button><button type="button">🥠</button><button type="button">🥠</button></div>
-<div id="paper" hidden><p id="fortune"></p><button type="button" class="btn" id="translate">Translate 🐾</button> <button type="button" class="btn" id="again">Another cookie</button></div></div></section>
+<div id="paper" hidden><p id="fortune"></p><button type="button" class="btn" id="translate">Translate 🐾</button> <button type="button" class="btn" id="ru">По-русски 🐾</button> <button type="button" class="btn" id="again">Another cookie</button></div></div></section>
 <section class="win" id="game" data-title="Chess Lessons" data-icon="♞"><div class="body"><div id="coach"><span>🧑‍🏫</span><div id="lesson"></div></div><div id="dots"></div><div id="board"></div><p id="msg" role="status"></p><div class="act"><button id="hint">💡 Hint</button><button id="retry">↺ Retry</button><button id="nextp">Next</button></div></div></section><div id="ghost" aria-hidden="true"></div>
 <section class="win" id="bin" data-title="Recycle Bin" data-icon="🗑️"><div class="body"><p>Contents: <b>all our arguments</b></p><p id="binmsg">&nbsp;</p><button class="btn" id="restore">Restore</button> <button class="btn" id="empty">Empty bin</button></div></section>
 
@@ -531,16 +531,17 @@ $('#copymeow').onclick=async()=>{const t=$('#meowed');if(!t.value){$('#copied').
   catch(e){t.focus();t.select();$('#copied').textContent='Selected. Press Copy on your device.'}};
 
 /* fortune cookie: pick one, crack it with three taps, translate the meows */
-const FORTUNES=['A long hug is coming soon.','Someone thinks about you a lot.','2027 has a trip for two.','You will win the next argument.','Snacks will find you tonight.','A cat will choose you.','Your wish is closer than it looks.','You are very, very loved.'];
-let chosen=null,cracks=0,fortune='';
+const FORTUNES=[["A long hug is coming soon.", "Скоро тебя ждут долгие обнимашки."], ["Someone thinks about you a lot.", "Кое-кто очень много о тебе думает."], ["2027 has a trip for two.", "В 2027 вас ждёт поездка на двоих."], ["You will win the next argument.", "Следующий спор выиграешь ты."], ["Snacks will find you tonight.", "Сегодня вкусняшки сами тебя найдут."], ["A cat will choose you.", "Тебя выберет котик."], ["Your wish is closer than it looks.", "Твоё желание ближе, чем кажется."], ["You are very, very loved.", "Тебя очень-очень любят."], ["Next episode of 4 weddings will be funny as hell.", "Следующий выпуск «4 свадеб» будет адски смешным."], ["You will become empath, with superpowers you will use for good.", "Ты станешь эмпатом с суперсилой и будешь использовать её во благо."], ["You will rock next year like RON DON DON. (c) Ramzan", "Ты зажжёшь в следующем году как РОН ДОН ДОН. (c) Рамзан"], ["In 4 weddings, your favourite bride will finally win.", "В «4 свадьбах» наконец победит твоя любимая невеста."], ["A new season of Pregnant at 16 will bring you plenty of drama and snacks.", "Новый сезон «Беременна в 16» принесёт тебе море драмы и вкусняшек."]];
+let chosen=null,cracks=0,fortune=null,lastF=-1;
 function newCookie(){chosen=null;cracks=0;$('#cookies').hidden=false;$('#paper').hidden=true;$('#cmsg').textContent='Pick a cookie, then tap it until it cracks.';
   $$('#cookies button').forEach(b=>{b.textContent='🥠';b.style.transform=''})}
 $$('#cookies button').forEach(b=>b.onclick=()=>{
   if(chosen!==b){chosen=b;cracks=0;$$('#cookies button').forEach(x=>x.style.transform='')}
   cracks++;chime([200+cracks*90]);
   if(cracks<3){b.style.transform=`scale(${1+cracks*.2}) rotate(${cracks%2?-15:15}deg)`;$('#cmsg').textContent=cracks===1?'Crunch... again!':'Almost there...';return}
-  fortune=FORTUNES[Math.random()*FORTUNES.length|0];$('#cookies').hidden=true;$('#paper').hidden=false;$('#fortune').textContent=encode(fortune).replace(/\n/g,' ');$('#cmsg').textContent='Your fortune, in Meow:';chime([659,880,1319])});
-$('#translate').onclick=()=>{$('#fortune').textContent=fortune;$('#cmsg').textContent='The cats have spoken:'};
+  let n;do n=Math.random()*FORTUNES.length|0;while(n===lastF);lastF=n;fortune=FORTUNES[n];$('#cookies').hidden=true;$('#paper').hidden=false;$('#fortune').textContent=encode(fortune[0]).replace(/\n/g,' ');$('#cmsg').textContent='Your fortune, in Meow:';chime([659,880,1319])});
+$('#translate').onclick=()=>{$('#fortune').textContent=fortune[0];$('#cmsg').textContent='The cats have spoken:'};
+$('#ru').onclick=()=>{$('#fortune').textContent=fortune[1];$('#cmsg').textContent='Котики сказали:'};
 $('#again').onclick=newCookie;newCookie();
 
 /* desktop cat: strolls along the taskbar, naps, purrs when tapped */
