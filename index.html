@@ -32,7 +32,7 @@ button,input{font:inherit;color:#000;cursor:pointer}
 #clockface div{min-width:72px;padding:12px 6px;border-radius:8px;background:#ffffff1a;border:1px solid #ffffff55}
 #clockface b{display:block;font-size:36px;font-variant-numeric:tabular-nums}
 </style>
-<div id="count"><div style="font-size:56px">🎄</div><h2>Something is waiting for you</h2><div id="clockface"><div><b id="ch">00</b>hours</div><div><b id="cm">00</b>minutes</div><div><b id="cs">00</b>seconds</div></div><p>It opens when the New Year begins ✨</p></div>
+<div id="count"><div id="tree" style="font-size:56px;padding:8px 20px;touch-action:manipulation">🎄</div><h2>Something is waiting for you</h2><div id="clockface"><div><b id="ch">00</b>hours</div><div><b id="cm">00</b>minutes</div><div><b id="cs">00</b>seconds</div></div><p>It opens when the New Year begins ✨</p></div>
 <div id="login">
   <h1>Love<sup>XP</sup></h1>
   <p>To begin, type your password</p>
@@ -257,6 +257,9 @@ let ctrls=[];
 addEventListener('keydown',e=>{if(e.key!=='Control'||e.repeat)return;
   ctrls=[...ctrls.filter(t=>Date.now()-t<1500),Date.now()];
   if(ctrls.length>=3)$('#count').hidden=true});
+/* touch screens: tap the tree three times */
+let taps=[];
+$('#tree').addEventListener('pointerup',()=>{taps=[...taps.filter(t=>Date.now()-t<1500),Date.now()];if(taps.length>=3)$('#count').hidden=true});
 /* windows */
 const narrow=()=>matchMedia('(max-width:1279px)').matches;
 let z=10;
