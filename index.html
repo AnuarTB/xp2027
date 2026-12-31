@@ -373,7 +373,7 @@ $('#balloon button').onclick=()=>$('#balloon').style.display='none';
 
 /* media player */
 // Add videos here: the id is the part after "v=" in a YouTube link
-const VIDEOS=[{title:"Rick Astley - Never Gonna Give You Up",id:"dQw4w9WgXcQ"}];
+const VIDEOS=[{title:"For you 🎆",id:"vKnFwBsYW2U"},{title:"Rick Astley - Never Gonna Give You Up",id:"dQw4w9WgXcQ"}];
 let cur=0,blocked=false;
 const watch=i=>'https://www.youtube.com/watch?v='+VIDEOS[i].id;
 function fallback(){const a=document.createElement('a');a.href=watch(cur);a.target='_blank';a.rel='noopener';a.textContent='▶ Play “'+VIDEOS[cur].title+'” on YouTube';$('#screen').replaceChildren(a)}
